@@ -62,6 +62,14 @@ class CategoriasControllerTest {
 	}
 
 	@Test
+	void getByIdWhenFoundReturnsOk() throws Exception {
+		when(categoriaService.getById(1L)).thenReturn(categoria);
+		mockMvc.perform(get("/categorias/1"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.nombre").value("Tecnología"));
+	}
+
+	@Test
 	void getByIdWhenMissingReturnsNotFound() throws Exception {
 		when(categoriaService.getById(99L)).thenReturn(null);
 		mockMvc.perform(get("/categorias/99")).andExpect(status().isNotFound());
@@ -89,7 +97,27 @@ class CategoriasControllerTest {
 	}
 
 	@Test
+	void updateWhenMissingReturnsNotFound() throws Exception {
+		when(categoriaService.update(eq(1L), any(Categoria.class)))
+				.thenThrow(new RuntimeException("Categoría no encontrada"));
+		mockMvc.perform(put("/categorias/1")
+						.contentType(APPLICATION_JSON)
+						.content("{\"descripcion\":\"Nueva\"}"))
+				.andExpect(status().isNotFound())
+				.andExpect(jsonPath("$.error").exists());
+	}
+
+	@Test
 	void deleteReturnsNoContent() throws Exception {
 		mockMvc.perform(delete("/categorias/1")).andExpect(status().isNoContent());
+	}
+
+	@Test
+	void deleteWhenMissingReturnsNotFound() throws Exception {
+		org.mockito.Mockito.doThrow(new RuntimeException("Categoría no encontrada"))
+				.when(categoriaService).delete(1L);
+		mockMvc.perform(delete("/categorias/1"))
+				.andExpect(status().isNotFound())
+				.andExpect(jsonPath("$.error").exists());
 	}
 }

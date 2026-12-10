@@ -1,7 +1,6 @@
 package com.example.foro.security;
 
 import java.nio.charset.StandardCharsets;
-import java.util.Date;
 
 import javax.crypto.SecretKey;
 
@@ -39,7 +38,10 @@ public class JwtService {
 
 	public boolean isTokenValid(String token) {
 		try {
-			return !parseClaims(token).getExpiration().before(new Date());
+			parseClaims(token);
+			return true;
+		} catch (io.jsonwebtoken.ExpiredJwtException e) {
+			return false;
 		} catch (Exception e) {
 			return false;
 		}

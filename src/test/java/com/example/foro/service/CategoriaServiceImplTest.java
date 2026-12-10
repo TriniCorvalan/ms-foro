@@ -46,11 +46,37 @@ class CategoriaServiceImplTest {
 	}
 
 	@Test
+	void getByIdFoundAndMissing() {
+		when(categoriaRepository.findById(1L)).thenReturn(Optional.of(categoria));
+		assertEquals(categoria, service.getById(1L));
+		when(categoriaRepository.findById(99L)).thenReturn(Optional.empty());
+		assertEquals(null, service.getById(99L));
+	}
+
+	@Test
 	void createSavesCategoria() {
 		when(categoriaRepository.save(any(Categoria.class))).thenReturn(categoria);
 		Categoria request = new Categoria();
+		request.setId(99L);
 		request.setNombre("Gaming");
 		assertEquals(categoria, service.create(request));
+	}
+
+	@Test
+	void updateAppliesPartialFields() {
+		when(categoriaRepository.findById(1L)).thenReturn(Optional.of(categoria));
+		when(categoriaRepository.save(any(Categoria.class))).thenAnswer(inv -> inv.getArgument(0));
+
+		Categoria cambios = new Categoria();
+		cambios.setNombre("Nuevo");
+		assertEquals("Nuevo", service.update(1L, cambios).getNombre());
+
+		Categoria empty = new Categoria();
+		empty.setDescripcion("Desc");
+		assertEquals("Desc", service.update(1L, empty).getDescripcion());
+
+		Categoria none = new Categoria();
+		assertEquals("Desc", service.update(1L, none).getDescripcion());
 	}
 
 	@Test
