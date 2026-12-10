@@ -55,8 +55,26 @@ Header en Postman: `Authorization: Bearer <token>`
 
 El ban/desban de temas y comentarios lo realiza **ms-moderacion**. Este servicio oculta el contenido `BANEADO` en las lecturas públicas.
 
-## Tests
+## Tests y cobertura (JaCoCo)
+
+Meta de examen: **100% líneas y branches** (gate en `verify`).
 
 ```bash
-./mvnw test
+export JAVA_HOME="$(/usr/libexec/java_home -v 25)"   # macOS
+./mvnw -B clean verify
+open target/site/jacoco/index.html
 ```
+
+### Exclusiones JaCoCo / Sonar
+
+| Clase | Motivo |
+|-------|--------|
+| `ForoApplication` | Bootstrap Spring Boot |
+| `OracleWalletBootstrap` | Carga wallet / S3 en arranque |
+| `OracleJdbcUrl` | Construcción JDBC con TNS_ADMIN |
+
+### SonarCloud
+
+Workflow `.github/workflows/sonarqube.yml` (OIDC).  
+Proyecto: `TriniCorvalan_ms-foro`.  
+`publish-ecr` depende del quality gate (`needs: sonarqube`).
